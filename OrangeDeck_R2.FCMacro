@@ -1,0 +1,57 @@
+# FreeCAD macro: run from extracted project directory. Generates native FCStd.
+import FreeCAD as App, FreeCADGui as Gui, Part, Import, os, sys, json
+from FreeCAD import Vector
+from pathlib import Path
+root=Path(__file__).resolve().parent if '__file__' in globals() else None
+if not root or not (root/'Source/parameters.json').exists():
+    from PySide import QtWidgets
+    folder=QtWidgets.QFileDialog.getExistingDirectory(None,'Select extracted OrangeDeck_R2 folder')
+    if not folder: raise RuntimeError('No project folder selected')
+    root=Path(folder)
+sys.path.insert(0,str(root/'Source'))
+from geometry import build
+class FC:
+    @staticmethod
+    def box(l,w,h,x,y,z): return Part.makeBox(l,w,h,Vector(x-l/2,y-w/2,z))
+    @staticmethod
+    def rr(l,w,h,r,x,y,z):
+        s=FC.box(l,w,h,x,y,z)
+        edges=[]
+        for e in s.Edges:
+            vv=e.Vertexes
+            if len(vv)==2:
+                d=vv[1].Point-vv[0].Point
+                if abs(d.x)<1e-7 and abs(d.y)<1e-7 and abs(d.z)>1e-6: edges.append(e)
+        return s.makeFillet(r,edges)
+    @staticmethod
+    def cyl(r,h,x,y,z): return Part.makeCylinder(r,h,Vector(x,y,z))
+    @staticmethod
+    def fuse(a,b): return a.fuse(b).removeSplitter()
+    @staticmethod
+    def cut(a,b): return a.cut(b).removeSplitter()
+    @staticmethod
+    def compound(s): return Part.makeCompound(s)
+p=json.loads((root/'Source/parameters.json').read_text())
+parts,refs,meta=build(p,FC)
+doc=App.newDocument('OrangeDeck_R2')
+printed=doc.addObject('App::DocumentObjectGroup','Printed_Parts')
+components=doc.addObject('App::DocumentObjectGroup','Reference_Components')
+colors={'Front_Bezel':(.78,.72,.59),'Mounting_Tray':(.34,.35,.34),'Rear_Shell':(.19,.21,.22),'Clamp_L':(.28,.30,.31),'Clamp_R':(.28,.30,.31),'LCD_Glass':(.045,.07,.08),'LCD_PCB':(.09,.29,.48),'LCD_Standoffs':(.70,.48,.18),'LCD_Connectors':(.65,.67,.69),'SBC_Base':(.13,.14,.15),'Heatsink_Approx':(.14,.15,.16),'Fan_Approx':(.19,.20,.21),'OrangePi_V21':(.12,.38,.48),'Connector_Keepouts':(.85,.55,.15),'Cable_HDMI':(.95,.68,.18),'Cable_TOUCH':(.16,.65,.95),'External_Plug_Access':(.7,.3,.7)}
+for n,s in {**parts,**refs}.items():
+    obj=doc.addObject('Part::Feature',n); obj.Shape=s
+    (printed if n in parts else components).addObject(obj)
+    obj.ViewObject.ShapeColor=colors[n]; obj.ViewObject.LineColor=(.15,.15,.15)
+    if n in ('Connector_Keepouts','External_Plug_Access'): obj.ViewObject.Transparency=70; obj.ViewObject.Visibility=False
+# Import pre-positioned board produced from the original STEP; if parameters changed, translate accordingly.
+s=Part.read(str(root/'Reference/opi3b_v21_board.step'))
+s.rotate(Vector(0,0,0),Vector(1,0,0),90); s.translate(Vector(*meta['pcb_origin']))
+obj=doc.addObject('Part::Feature','OrangePi_V21'); obj.Shape=s; components.addObject(obj); obj.ViewObject.ShapeColor=colors['OrangePi_V21']
+ss=doc.addObject('Spreadsheet::Sheet','Parameters'); ss.set('A1','Parameter'); ss.set('B1','mm'); ss.set('C1','Edit Source/parameters.json, then rerun macro')
+for i,(k,v) in enumerate(p.items(),2): ss.set('A'+str(i),k); ss.set('B'+str(i),str(v)); ss.setAlias('B'+str(i),k)
+ss.setColumnWidth('A',220); ss.setColumnWidth('B',100); ss.setColumnWidth('C',330)
+doc.recompute()
+for o in doc.Objects:
+    if hasattr(o,'Shape') and not o.Shape.isNull() and not o.Shape.isValid(): App.Console.PrintWarning('Invalid geometry: '+o.Name+'\n')
+Gui.activeDocument().activeView().viewAxonometric(); Gui.activeDocument().activeView().fitAll()
+doc.saveAs(str(root/'CAD/OrangeDeck_R2.FCStd'))
+App.Console.PrintMessage('OrangeDeck regenerated. Parameters sheet is informational; JSON drives rebuild.\n')
