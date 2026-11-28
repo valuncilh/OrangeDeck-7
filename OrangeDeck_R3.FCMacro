@@ -5,7 +5,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parent if '__file__' in globals() else None
 if not root or not (root/'Source/parameters.json').exists():
     from PySide import QtWidgets
-    folder=QtWidgets.QFileDialog.getExistingDirectory(None,'Select extracted OrangeDeck_R2 folder')
+    folder=QtWidgets.QFileDialog.getExistingDirectory(None,'Select extracted OrangeDeck_R3 folder')
     if not folder: raise RuntimeError('No project folder selected')
     root=Path(folder)
 sys.path.insert(0,str(root/'Source'))
@@ -33,7 +33,7 @@ class FC:
     def compound(s): return Part.makeCompound(s)
 p=json.loads((root/'Source/parameters.json').read_text())
 parts,refs,meta=build(p,FC)
-doc=App.newDocument('OrangeDeck_R2')
+doc=App.newDocument('OrangeDeck_R3')
 printed=doc.addObject('App::DocumentObjectGroup','Printed_Parts')
 components=doc.addObject('App::DocumentObjectGroup','Reference_Components')
 colors={'Front_Bezel':(.78,.72,.59),'Mounting_Tray':(.34,.35,.34),'Rear_Shell':(.19,.21,.22),'Clamp_L':(.28,.30,.31),'Clamp_R':(.28,.30,.31),'LCD_Glass':(.045,.07,.08),'LCD_PCB':(.09,.29,.48),'LCD_Standoffs':(.70,.48,.18),'LCD_Connectors':(.65,.67,.69),'SBC_Base':(.13,.14,.15),'Heatsink_Approx':(.14,.15,.16),'Fan_Approx':(.19,.20,.21),'OrangePi_V21':(.12,.38,.48),'Connector_Keepouts':(.85,.55,.15),'Cable_HDMI':(.95,.68,.18),'Cable_TOUCH':(.16,.65,.95),'External_Plug_Access':(.7,.3,.7)}
@@ -53,5 +53,5 @@ doc.recompute()
 for o in doc.Objects:
     if hasattr(o,'Shape') and not o.Shape.isNull() and not o.Shape.isValid(): App.Console.PrintWarning('Invalid geometry: '+o.Name+'\n')
 Gui.activeDocument().activeView().viewAxonometric(); Gui.activeDocument().activeView().fitAll()
-doc.saveAs(str(root/'CAD/OrangeDeck_R2.FCStd'))
+doc.saveAs(str(root/'CAD/OrangeDeck_R3.FCStd'))
 App.Console.PrintMessage('OrangeDeck regenerated. Parameters sheet is informational; JSON drives rebuild.\n')

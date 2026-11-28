@@ -83,7 +83,7 @@
     "Front_Bezel": {
       "valid": true,
       "solids": 1,
-      "volume_mm3": 42954.53,
+      "volume_mm3": 42758.98,
       "bbox_mm": [
         188.01,
         132.01,
@@ -91,7 +91,7 @@
       ],
       "stl_watertight": true,
       "stl_winding_consistent": true,
-      "stl_volume_mm3": 42951.78
+      "stl_volume_mm3": 42756.23
     },
     "Mounting_Tray": {
       "valid": true,
@@ -109,7 +109,7 @@
     "Rear_Shell": {
       "valid": true,
       "solids": 1,
-      "volume_mm3": 89000.04,
+      "volume_mm3": 88747.98,
       "bbox_mm": [
         188.01,
         132.01,
@@ -117,7 +117,7 @@
       ],
       "stl_watertight": true,
       "stl_winding_consistent": true,
-      "stl_volume_mm3": 88995.81
+      "stl_volume_mm3": 88743.76
     },
     "Clamp_L": {
       "valid": true,
@@ -151,5 +151,5 @@
     "Reference model V2.1, physical revision not confirmed. Cooling and LCD connector geometry approximate. No hardware fit test.",
     "Cable envelopes: rectilinear approximations, not exact purchased cables; bend radii and installation sequence not verified. Plug insertion access check covers USB-C/audio only. USB stack mapping from owner photo; check actual PCB."
   ],
-  "total_print_volume_cm3": 170.08
+  "total_print_volume_cm3": 169.63
 }

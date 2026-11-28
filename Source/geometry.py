@@ -1,6 +1,7 @@
 # Common geometry, millimetres. CQ backend used for validated exports;
 # native FreeCAD backend used by the accompanying macro.
 import math
+from markings import engrave
 
 def build(p, B):
     box, rr, cyl = B.box, B.rr, B.cyl
@@ -30,6 +31,11 @@ def build(p, B):
     # Decorative recessed lines on wide bezel's left side.
     for yy in (-28,-23,-18):
         front=cut(front,rr(8,1.2,0.65,0.55,xmin+9,yy,z0-0.1))
+    # Recessed retro identity: no protruding letters. Mirror X for front view.
+    front=engrave(B,front,'ORANGEDECK 7',25,-55,0.95,z0-0.1,0.65,True)
+    front=engrave(B,front,'ARM64',-54,-55,0.68,z0-0.1,0.65,True)
+    for i in range(3):
+        front=cut(front,rr(14,1.5,0.65,0.7,-68,52+i*2.8,z0-0.1))
     # Thin structural tray, split away LCD connector pocket and central LCD circuitry.
     tray=rr(ox-2*w-0.6,oy-2*w-0.6,p['tray_t'],max(1,r-w-0.3),cx,0,ztray)
     # Separate apertures leave perimeter and structural crossbeams.
@@ -95,6 +101,10 @@ def build(p, B):
     for x,y in rearfix:
         rear=union(rear,cyl(4.25,ztop-zbase-5.0,x,y,zbase+5.0))
         rear=cut(rear,cyl(1.7,ztop-zbase+1,x,y,zbase),cyl(3.15,2.0,x,y,ztop-1.8))
+    # Rear nameplate in free area, 0.55 mm deep.
+    rear=engrave(B,rear,'ORANGEDECK R3',-7,46,0.95,ztop-0.55,0.75)
+    rear=engrave(B,rear,'ARM64 TERMINAL',-7,35,0.65,ztop-0.55,0.75)
+    rear=engrave(B,rear,'5V USB-C',-8,-48,0.68,ztop-0.55,0.75)
     # LCD reference envelope: not intended for printing.
     glass=box(p['lcd_x'],p['lcd_glass_y'],p['lcd_glass_thickness'],0,0,0)
     board=box(p['lcd_x'],p['lcd_y'],p['lcd_pcb_thickness'],0,0,p['lcd_glass_thickness'])

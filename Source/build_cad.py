@@ -21,7 +21,7 @@ board=cq.importers.importStep(str(ROOT/'Reference/opi3b_v21_board.step')).vals()
 board=[v.rotate((0,0,0),(1,0,0),90).translate(tuple(meta['pcb_origin'])) for v in board]
 refs['OrangePi_V21']=CQ.compound(board)
 colors={'Front_Bezel':(0.78,0.72,0.59),'Mounting_Tray':(.34,.35,.34),'Rear_Shell':(.19,.21,.22),'Clamp_L':(.28,.30,.31),'Clamp_R':(.28,.30,.31),'LCD_Glass':(.045,.07,.08),'LCD_PCB':(.09,.29,.48),'LCD_Standoffs':(.70,.48,.18),'LCD_Connectors':(.65,.67,.69),'SBC_Base':(.13,.14,.15),'Heatsink_Approx':(.14,.15,.16),'Fan_Approx':(.19,.2,.21),'OrangePi_V21':(.12,.38,.48),'Connector_Keepouts':(.85,.55,.15),'Cable_HDMI':(.95,.68,.18),'Cable_TOUCH':(.16,.65,.95),'External_Plug_Access':(.7,.3,.7)}
-assembly=cq.Assembly(name='OrangeDeck_R2')
+assembly=cq.Assembly(name='OrangeDeck_R3')
 report={'meta':meta,'parts':{},'intersections':{},'notes':['Reference model V2.1, physical revision not confirmed. Cooling and LCD connector geometry approximate. No hardware fit test.']}
 for name,shape in {**parts,**refs}.items():
     
@@ -49,6 +49,6 @@ v=parts['Rear_Shell'].intersect(refs['External_Plug_Access']).Volume()
 if v>0.05:report['intersections']['Rear_Shell / External_Plug_Access']=round(v,2)
 report['total_print_volume_cm3']=round(sum(v['volume_mm3'] for v in report['parts'].values())/1000,2)
 report['notes']+=['Cable envelopes: rectilinear approximations, not exact purchased cables; bend radii and installation sequence not verified. Plug insertion access check covers USB-C/audio only. USB stack mapping from owner photo; check actual PCB.']
-assembly.save(str(ROOT/'CAD/OrangeDeck_R2.step'))
+assembly.save(str(ROOT/'CAD/OrangeDeck_R3.step'))
 (ROOT/'validation.json').write_text(json.dumps(report,indent=2))
 print(json.dumps(report,indent=2))
